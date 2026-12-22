@@ -1,0 +1,7 @@
+.venv/
+airflow.cfg
+airflow.db*
+*.generated
+*.pid
+logs/
+.env
