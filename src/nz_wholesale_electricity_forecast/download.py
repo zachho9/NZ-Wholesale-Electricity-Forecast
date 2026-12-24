@@ -15,18 +15,18 @@ def list_files(client):
     marker = ""
     while True:
         # Programmatic access file list
-		# https://www.ea.govt.nz/data-and-insights/how-to-access-our-downloadable-datasets/
-		params = {"restype": "container", "comp": "list", "prefix": PREFIX}
+        # https://www.ea.govt.nz/data-and-insights/how-to-access-our-downloadable-datasets/
+        params = {"restype": "container", "comp": "list", "prefix": PREFIX}
         if marker:
             params["marker"] = marker
-		# Use client to improve request performance by reuse underlying TCP connection
-		# https://www.python-httpx.org/advanced/clients/
+        # Use client to improve request performance by reuse underlying TCP connection
+        # https://www.python-httpx.org/advanced/clients/
         r = client.get(BASE, params=params)
         r.raise_for_status()
         root = ET.fromstring(r.content)
         for name in root.iter("Name"):
             # Simpler than return list way
-	    yield name.text
+            yield name.text
         marker = root.findtext("NextMarker")
         if not marker:
             break
@@ -40,24 +40,24 @@ def main():
 
     with httpx.Client(timeout=60) as client:
         # A XML response containing name.text values
-		for blob in list_files(client):
+        for blob in list_files(client):
             filename = blob.rsplit("/", 1)[-1]
             if not filename.endswith("_FinalEnergyPrices.csv"):
                 continue
             if filename[:6] < args.start:
                 continue
-			# Build a file path from Python Path object 
+            # Build a file path from Python Path object 
             target = OUT / filename
             if target.exists():
                 continue
             r = client.get(f"{BASE}/{blob}")
             r.raise_for_status()
-			# Create temp file for downloading
+            # Create temp file for downloading
             part = target.with_suffix(".part")
-			# Save the content to the temporary file
+            # Save the content to the temporary file
             part.write_bytes(r.content)
             # Rename to the real filename
-			part.replace(target)
+            part.replace(target)
             print("downloaded", filename)
 
 
